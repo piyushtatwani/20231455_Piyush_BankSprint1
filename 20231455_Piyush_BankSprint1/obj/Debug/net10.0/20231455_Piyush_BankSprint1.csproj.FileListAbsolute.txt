@@ -13,3 +13,5 @@ D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\obj\Debug\net10.0\202
 D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\obj\Debug\net10.0\20231455_Piyush_BankSprint1.genruntimeconfig.cache
 D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\obj\Debug\net10.0\ref\20231455_Piyush_BankSprint1.dll
 D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\obj\Debug\net10.0\20231455_Piyush_BankSprint1.sourcelink.json
+D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\bin\Debug\net10.0\20231455_Piyush_BankSprint1.xml
+D:\20231455_Piyush_BankSprint1\20231455_Piyush_BankSprint1\obj\Debug\net10.0\20231455_Piyush_BankSprint1.xml

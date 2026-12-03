@@ -1,22 +1,29 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace BankSprint1
 {
+    [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+    [JsonDerivedType(typeof(EverydayAccount), "everyday")]
+    [JsonDerivedType(typeof(InvestmentAccount), "investment")]
+    [JsonDerivedType(typeof(OmniAccount), "omni")]
     public abstract class Account
     {
         // Protected fields accessible by child classes
         protected double balance;
         protected string accountName;
         protected string lastTransactionStatus;
-        
+
         // Private field for encapsulation, accessible via public property
-        private Customer accountOwner;
+        private Customer? accountOwner;
 
         // Public properties for external access
-        public double Balance { get { return balance; } }
-        public string AccountName { get { return accountName; } }
-        public string LastTransactionStatus { get { return lastTransactionStatus; } }
-        public Customer AccountOwner { get { return accountOwner; } }
+        public double Balance { get { return balance; } protected set { balance = value; } }
+        public string AccountName { get { return accountName; } protected set { accountName = value; } }
+        public string LastTransactionStatus { get { return lastTransactionStatus; } protected set { lastTransactionStatus = value; } }
+
+        [JsonIgnore]
+        public Customer AccountOwner { get { return accountOwner!; } }
 
         public Account(Customer owner, string accName, double initialBalance)
         {
@@ -24,6 +31,19 @@ namespace BankSprint1
             accountName = accName;
             balance = initialBalance;
             lastTransactionStatus = "Account Created";
+        }
+
+        protected Account(string accName, double balance, string lastTransactionStatus)
+        {
+            accountOwner = null;
+            accountName = accName;
+            this.balance = balance;
+            this.lastTransactionStatus = lastTransactionStatus;
+        }
+
+        internal void SetOwner(Customer owner)
+        {
+            accountOwner = owner;
         }
 
         public virtual void Deposit(double amount)

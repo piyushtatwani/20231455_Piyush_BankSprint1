@@ -11,7 +11,7 @@ namespace TASK3_GUI
     /// Does not store or directly manipulate customer data collections.
     /// All data queries and state changes are delegated to CustomerController.
     /// </summary>
-    public partial class Form1 : Form
+    public partial class Form1 : BaseForm
     {
         // Reference to the Controller - Form does NOT store List<Customer> directly
         private readonly CustomerController controller;
@@ -34,19 +34,35 @@ namespace TASK3_GUI
         public Form1()
         {
             InitializeComponent();
+            HeaderSubtitle = "| Customer & Account Management System (Sprint 3 - Persistent MVC)";
 
-            // Initialize the Controller
+            // Initialize the Controller and load persisted JSON data if present
             controller = new CustomerController();
+            bool loadedFromDisk = controller.Load();
 
-            // Populate account types dropdown
-            cmbAccounts.Items.Add("Everyday Account (No Overdraft, No Fees)");
-            cmbAccounts.Items.Add("Investment Account (5% Interest, $10 Failed Fee)");
-            cmbAccounts.Items.Add("Omni Account ($500 Overdraft, 4% Interest > $1000)");
-            cmbAccounts.SelectedIndex = 0;
+            // Populate new account type selector for runtime 1:N account creation
+            cmbNewAccountType.Items.Add("Everyday Account");
+            cmbNewAccountType.Items.Add("Investment Account");
+            cmbNewAccountType.Items.Add("Omni Account");
+            cmbNewAccountType.SelectedIndex = 0;
 
             // Load customers from controller into UI
             RefreshCustomerList();
-            LogActivity("Application initialized. Controller loaded with seed data.");
+            LogActivity(loadedFromDisk
+                ? "Application initialized. Loaded persisted data from bank_data.json."
+                : "Application initialized. No saved file found; loaded seed data.");
+        }
+
+        private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            try
+            {
+                controller.Save();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Warning: Failed to save data on exit: {ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         #region Customer Management (View -> Controller Delegation)
@@ -104,10 +120,10 @@ namespace TASK3_GUI
                     lblCustomerIdValue.Text = customer.CustomerNumber.ToString();
                     txtName.Text = customer.Name;
                     txtContact.Text = customer.ContactDetails;
-                    chkIsStaff.Checked = customer is BankStaff;
+                    chkIsStaff.Checked = customer.IsStaff;
                 }
             }
-            UpdateAccountDisplay();
+            RefreshAccountList();
         }
 
         private void btnAddCustomer_Click(object sender, EventArgs e)
@@ -201,7 +217,7 @@ namespace TASK3_GUI
         {
             ClearCustomerFields();
             cmbCustomers.SelectedIndex = -1;
-            UpdateAccountDisplay();
+            RefreshAccountList();
         }
 
         private void ClearCustomerFields()
@@ -215,6 +231,35 @@ namespace TASK3_GUI
         #endregion
 
         #region Account & Financial Operations (View -> Controller Delegation)
+
+        private void RefreshAccountList(int? selectAccountIndex = null)
+        {
+            int previousIndex = selectAccountIndex ?? cmbAccounts.SelectedIndex;
+            cmbAccounts.Items.Clear();
+
+            int? customerId = GetSelectedCustomerId();
+            if (customerId.HasValue)
+            {
+                var customer = controller.GetCustomerById(customerId.Value);
+                if (customer != null)
+                {
+                    for (int i = 0; i < customer.Accounts.Count; i++)
+                    {
+                        var acc = customer.Accounts[i];
+                        cmbAccounts.Items.Add($"[{i + 1}] {acc.AccountName} (${acc.Balance:F2})");
+                    }
+
+                    if (cmbAccounts.Items.Count > 0)
+                    {
+                        cmbAccounts.SelectedIndex = (previousIndex >= 0 && previousIndex < cmbAccounts.Items.Count)
+                            ? previousIndex
+                            : 0;
+                    }
+                }
+            }
+
+            UpdateAccountDisplay();
+        }
 
         private void cmbAccounts_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -259,8 +304,8 @@ namespace TASK3_GUI
             // Delegate Deposit transaction to Controller
             bool success = controller.Deposit(customerId.Value, accountIndex, amount, out string status);
 
-            LogActivity($"Deposit ${amount:F2} on Account [{cmbAccounts.Text.Split(' ')[0]}] -> {status}");
-            UpdateAccountDisplay();
+            LogActivity($"Deposit ${amount:F2} on Account #{accountIndex + 1} -> {status}");
+            RefreshAccountList(accountIndex);
             txtAmount.Clear();
         }
 
@@ -283,9 +328,14 @@ namespace TASK3_GUI
             // Delegate Withdraw transaction to Controller
             bool success = controller.Withdraw(customerId.Value, accountIndex, amount, out string status);
 
-            LogActivity($"Withdraw ${amount:F2} from Account [{cmbAccounts.Text.Split(' ')[0]}] -> {status}");
-            UpdateAccountDisplay();
+            LogActivity($"Withdraw ${amount:F2} from Account #{accountIndex + 1} -> {status}");
+            RefreshAccountList(accountIndex);
             txtAmount.Clear();
+
+            if (!success)
+            {
+                MessageBox.Show(status, "Withdrawal Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnInterest_Click(object sender, EventArgs e)
@@ -301,8 +351,58 @@ namespace TASK3_GUI
             // Delegate CalculateInterest transaction to Controller
             bool success = controller.CalculateInterest(customerId.Value, accountIndex, out string status);
 
-            LogActivity($"Interest Calculation on [{cmbAccounts.Text.Split(' ')[0]}] -> {status}");
-            UpdateAccountDisplay();
+            LogActivity($"Interest Calculation on Account #{accountIndex + 1} -> {status}");
+            RefreshAccountList(accountIndex);
+        }
+
+        private void btnAddAccount_Click(object sender, EventArgs e)
+        {
+            int? customerId = GetSelectedCustomerId();
+            if (!customerId.HasValue)
+            {
+                MessageBox.Show("Please select a customer first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            AccountType accountType = cmbNewAccountType.SelectedIndex switch
+            {
+                1 => AccountType.Investment,
+                2 => AccountType.Omni,
+                _ => AccountType.Everyday
+            };
+
+            try
+            {
+                Account newAcc = controller.AddAccount(customerId.Value, accountType, 0);
+                var customer = controller.GetCustomerById(customerId.Value);
+                int newIndex = customer != null ? customer.Accounts.Count - 1 : 0;
+
+                RefreshAccountList(newIndex);
+                LogActivity($"Added new {newAcc.AccountName} to Customer #{customerId.Value} (Total accounts: {customer?.Accounts.Count}).");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to add account: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnOpenTransfer_Click(object sender, EventArgs e)
+        {
+            int? customerId = GetSelectedCustomerId();
+            if (!customerId.HasValue)
+            {
+                MessageBox.Show("Please select a customer first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var transferForm = new TransferForm(controller, customerId.Value);
+            transferForm.ShowDialog(this);
+
+            if (!string.IsNullOrWhiteSpace(transferForm.LastTransferSummary))
+            {
+                LogActivity($"Transfer: {transferForm.LastTransferSummary}");
+            }
+            RefreshAccountList(cmbAccounts.SelectedIndex);
         }
 
         private void btnClearHistory_Click(object sender, EventArgs e)

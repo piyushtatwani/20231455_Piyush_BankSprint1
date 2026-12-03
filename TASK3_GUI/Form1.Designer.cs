@@ -17,9 +17,6 @@ namespace TASK3_GUI
 
         private void InitializeComponent()
         {
-            this.pnlHeader = new System.Windows.Forms.Panel();
-            this.lblSubtitle = new System.Windows.Forms.Label();
-            this.lblBankName = new System.Windows.Forms.Label();
             this.grpCustomer = new System.Windows.Forms.GroupBox();
             this.btnClearCustomer = new System.Windows.Forms.Button();
             this.btnDeleteCustomer = new System.Windows.Forms.Button();
@@ -46,44 +43,13 @@ namespace TASK3_GUI
             this.grpHistory = new System.Windows.Forms.GroupBox();
             this.btnClearHistory = new System.Windows.Forms.Button();
             this.lstHistory = new System.Windows.Forms.ListBox();
-            this.pnlHeader.SuspendLayout();
+            this.cmbNewAccountType = new System.Windows.Forms.ComboBox();
+            this.btnAddAccount = new System.Windows.Forms.Button();
+            this.btnOpenTransfer = new System.Windows.Forms.Button();
             this.grpCustomer.SuspendLayout();
             this.grpAccount.SuspendLayout();
             this.grpHistory.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // pnlHeader
-            // 
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(92)))));
-            this.pnlHeader.Controls.Add(this.lblSubtitle);
-            this.pnlHeader.Controls.Add(this.lblBankName);
-            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(1014, 65);
-            this.pnlHeader.TabIndex = 0;
-            // 
-            // lblSubtitle
-            // 
-            this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(242)))), ((int)(((byte)(241)))));
-            this.lblSubtitle.Location = new System.Drawing.Point(180, 24);
-            this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(370, 21);
-            this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "| Customer & Account Management System (Sprint 2 - MVC)";
-            // 
-            // lblBankName
-            // 
-            this.lblBankName.AutoSize = true;
-            this.lblBankName.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.lblBankName.ForeColor = System.Drawing.Color.White;
-            this.lblBankName.Location = new System.Drawing.Point(20, 12);
-            this.lblBankName.Name = "lblBankName";
-            this.lblBankName.Size = new System.Drawing.Size(139, 37);
-            this.lblBankName.TabIndex = 0;
-            this.lblBankName.Text = "KiwiBank";
             // 
             // grpCustomer
             // 
@@ -263,6 +229,9 @@ namespace TASK3_GUI
             // grpAccount
             // 
             this.grpAccount.BackColor = System.Drawing.Color.White;
+            this.grpAccount.Controls.Add(this.btnOpenTransfer);
+            this.grpAccount.Controls.Add(this.btnAddAccount);
+            this.grpAccount.Controls.Add(this.cmbNewAccountType);
             this.grpAccount.Controls.Add(this.btnInterest);
             this.grpAccount.Controls.Add(this.btnWithdraw);
             this.grpAccount.Controls.Add(this.btnDeposit);
@@ -275,10 +244,48 @@ namespace TASK3_GUI
             this.grpAccount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(92)))));
             this.grpAccount.Location = new System.Drawing.Point(20, 350);
             this.grpAccount.Name = "grpAccount";
-            this.grpAccount.Size = new System.Drawing.Size(465, 270);
+            this.grpAccount.Size = new System.Drawing.Size(465, 340);
             this.grpAccount.TabIndex = 2;
             this.grpAccount.TabStop = false;
             this.grpAccount.Text = "Account & Financial Operations";
+            // 
+            // cmbNewAccountType
+            // 
+            this.cmbNewAccountType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbNewAccountType.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            this.cmbNewAccountType.FormattingEnabled = true;
+            this.cmbNewAccountType.Location = new System.Drawing.Point(18, 255);
+            this.cmbNewAccountType.Name = "cmbNewAccountType";
+            this.cmbNewAccountType.Size = new System.Drawing.Size(270, 28);
+            this.cmbNewAccountType.TabIndex = 8;
+            // 
+            // btnAddAccount
+            // 
+            this.btnAddAccount.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(101)))), ((int)(((byte)(192)))));
+            this.btnAddAccount.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddAccount.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            this.btnAddAccount.ForeColor = System.Drawing.Color.White;
+            this.btnAddAccount.Location = new System.Drawing.Point(298, 252);
+            this.btnAddAccount.Name = "btnAddAccount";
+            this.btnAddAccount.Size = new System.Drawing.Size(150, 32);
+            this.btnAddAccount.TabIndex = 9;
+            this.btnAddAccount.Text = "+ Add Account";
+            this.btnAddAccount.UseVisualStyleBackColor = false;
+            this.btnAddAccount.Click += new System.EventHandler(this.btnAddAccount_Click);
+            // 
+            // btnOpenTransfer
+            // 
+            this.btnOpenTransfer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(92)))));
+            this.btnOpenTransfer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnOpenTransfer.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            this.btnOpenTransfer.ForeColor = System.Drawing.Color.White;
+            this.btnOpenTransfer.Location = new System.Drawing.Point(18, 294);
+            this.btnOpenTransfer.Name = "btnOpenTransfer";
+            this.btnOpenTransfer.Size = new System.Drawing.Size(430, 36);
+            this.btnOpenTransfer.TabIndex = 10;
+            this.btnOpenTransfer.Text = "Intra-Account Money Transfer...";
+            this.btnOpenTransfer.UseVisualStyleBackColor = false;
+            this.btnOpenTransfer.Click += new System.EventHandler(this.btnOpenTransfer_Click);
             // 
             // btnInterest
             // 
@@ -286,9 +293,9 @@ namespace TASK3_GUI
             this.btnInterest.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnInterest.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnInterest.ForeColor = System.Drawing.Color.Black;
-            this.btnInterest.Location = new System.Drawing.Point(308, 215);
+            this.btnInterest.Location = new System.Drawing.Point(308, 204);
             this.btnInterest.Name = "btnInterest";
-            this.btnInterest.Size = new System.Drawing.Size(140, 40);
+            this.btnInterest.Size = new System.Drawing.Size(140, 38);
             this.btnInterest.TabIndex = 7;
             this.btnInterest.Text = "Calculate Interest";
             this.btnInterest.UseVisualStyleBackColor = false;
@@ -300,9 +307,9 @@ namespace TASK3_GUI
             this.btnWithdraw.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnWithdraw.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnWithdraw.ForeColor = System.Drawing.Color.White;
-            this.btnWithdraw.Location = new System.Drawing.Point(163, 215);
+            this.btnWithdraw.Location = new System.Drawing.Point(163, 204);
             this.btnWithdraw.Name = "btnWithdraw";
-            this.btnWithdraw.Size = new System.Drawing.Size(135, 40);
+            this.btnWithdraw.Size = new System.Drawing.Size(135, 38);
             this.btnWithdraw.TabIndex = 6;
             this.btnWithdraw.Text = "Withdraw";
             this.btnWithdraw.UseVisualStyleBackColor = false;
@@ -314,9 +321,9 @@ namespace TASK3_GUI
             this.btnDeposit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDeposit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnDeposit.ForeColor = System.Drawing.Color.White;
-            this.btnDeposit.Location = new System.Drawing.Point(18, 215);
+            this.btnDeposit.Location = new System.Drawing.Point(18, 204);
             this.btnDeposit.Name = "btnDeposit";
-            this.btnDeposit.Size = new System.Drawing.Size(135, 40);
+            this.btnDeposit.Size = new System.Drawing.Size(135, 38);
             this.btnDeposit.TabIndex = 5;
             this.btnDeposit.Text = "Deposit";
             this.btnDeposit.UseVisualStyleBackColor = false;
@@ -325,7 +332,7 @@ namespace TASK3_GUI
             // txtAmount
             // 
             this.txtAmount.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.txtAmount.Location = new System.Drawing.Point(18, 170);
+            this.txtAmount.Location = new System.Drawing.Point(18, 162);
             this.txtAmount.Name = "txtAmount";
             this.txtAmount.Size = new System.Drawing.Size(430, 32);
             this.txtAmount.TabIndex = 4;
@@ -335,7 +342,7 @@ namespace TASK3_GUI
             this.lblAmount.AutoSize = true;
             this.lblAmount.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.lblAmount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(92)))));
-            this.lblAmount.Location = new System.Drawing.Point(18, 145);
+            this.lblAmount.Location = new System.Drawing.Point(18, 138);
             this.lblAmount.Name = "lblAmount";
             this.lblAmount.Size = new System.Drawing.Size(107, 20);
             this.lblAmount.TabIndex = 3;
@@ -383,7 +390,7 @@ namespace TASK3_GUI
             this.grpHistory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(92)))));
             this.grpHistory.Location = new System.Drawing.Point(500, 80);
             this.grpHistory.Name = "grpHistory";
-            this.grpHistory.Size = new System.Drawing.Size(495, 540);
+            this.grpHistory.Size = new System.Drawing.Size(495, 610);
             this.grpHistory.TabIndex = 3;
             this.grpHistory.TabStop = false;
             this.grpHistory.Text = "System Activity & Transaction Log";
@@ -394,7 +401,7 @@ namespace TASK3_GUI
             this.btnClearHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClearHistory.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnClearHistory.ForeColor = System.Drawing.Color.White;
-            this.btnClearHistory.Location = new System.Drawing.Point(18, 495);
+            this.btnClearHistory.Location = new System.Drawing.Point(18, 565);
             this.btnClearHistory.Name = "btnClearHistory";
             this.btnClearHistory.Size = new System.Drawing.Size(120, 32);
             this.btnClearHistory.TabIndex = 1;
@@ -410,7 +417,7 @@ namespace TASK3_GUI
             this.lstHistory.ItemHeight = 20;
             this.lstHistory.Location = new System.Drawing.Point(18, 28);
             this.lstHistory.Name = "lstHistory";
-            this.lstHistory.Size = new System.Drawing.Size(460, 444);
+            this.lstHistory.Size = new System.Drawing.Size(460, 524);
             this.lstHistory.TabIndex = 0;
             // 
             // Form1
@@ -418,8 +425,7 @@ namespace TASK3_GUI
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(248)))));
-            this.ClientSize = new System.Drawing.Size(1014, 635);
-            this.Controls.Add(this.pnlHeader);
+            this.ClientSize = new System.Drawing.Size(1014, 705);
             this.Controls.Add(this.grpHistory);
             this.Controls.Add(this.grpAccount);
             this.Controls.Add(this.grpCustomer);
@@ -428,8 +434,7 @@ namespace TASK3_GUI
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "KiwiBank - Customer & Account Management (MVC)";
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlHeader.PerformLayout();
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
             this.grpCustomer.ResumeLayout(false);
             this.grpCustomer.PerformLayout();
             this.grpAccount.ResumeLayout(false);
@@ -441,9 +446,6 @@ namespace TASK3_GUI
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlHeader;
-        private System.Windows.Forms.Label lblBankName;
-        private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.GroupBox grpCustomer;
         private System.Windows.Forms.Label lblSelectCustomer;
         private System.Windows.Forms.ComboBox cmbCustomers;
@@ -470,5 +472,8 @@ namespace TASK3_GUI
         private System.Windows.Forms.GroupBox grpHistory;
         private System.Windows.Forms.ListBox lstHistory;
         private System.Windows.Forms.Button btnClearHistory;
+        private System.Windows.Forms.ComboBox cmbNewAccountType;
+        private System.Windows.Forms.Button btnAddAccount;
+        private System.Windows.Forms.Button btnOpenTransfer;
     }
 }

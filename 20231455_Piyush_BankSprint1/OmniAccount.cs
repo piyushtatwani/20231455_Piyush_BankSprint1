@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace BankSprint1
 {
@@ -12,6 +13,12 @@ namespace BankSprint1
         // Constructor uses the base keyword
         public OmniAccount(Customer owner, double initialBalance) 
             : base(owner, "Omni Account", initialBalance)
+        {
+        }
+
+        [JsonConstructor]
+        public OmniAccount(string accountName, double balance, string lastTransactionStatus)
+            : base(accountName, balance, lastTransactionStatus)
         {
         }
 

@@ -1,0 +1,189 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>20231455_Piyush_BankSprint1</name>
+    </assembly>
+    <members>
+        <member name="T:BankSprint1.BankingErrorType">
+            <summary>
+            Enumeration of specific banking error categories.
+            </summary>
+        </member>
+        <member name="T:BankSprint1.BankingException">
+            <summary>
+            Base custom exception for all financial and banking operation failures.
+            </summary>
+        </member>
+        <member name="T:BankSprint1.InsufficientFundsException">
+            <summary>
+            Exception thrown when an attempted withdrawal exceeds available balance without overdraft.
+            </summary>
+        </member>
+        <member name="T:BankSprint1.OverdraftLimitExceededException">
+            <summary>
+            Exception thrown when a withdrawal exceeds an account's authorized overdraft limit.
+            </summary>
+        </member>
+        <member name="T:BankSprint1.AccountType">
+            <summary>
+            Represents the supported account types that can be dynamically created for a customer at runtime.
+            </summary>
+        </member>
+        <member name="F:BankSprint1.AccountType.Everyday">
+            <summary>Everyday transaction account with no overdraft and no failed transaction fees.</summary>
+        </member>
+        <member name="F:BankSprint1.AccountType.Investment">
+            <summary>Investment account with 5% variable interest and a $10 base failed transaction fee.</summary>
+        </member>
+        <member name="F:BankSprint1.AccountType.Omni">
+            <summary>Omni account with a $500 overdraft limit, 4% interest above $1,000, and a $10 base failed transaction fee.</summary>
+        </member>
+        <member name="T:BankSprint1.CustomerController">
+            <summary>
+            Controller class in the MVC architecture.
+            Manages <see cref="T:BankSprint1.Customer"/> models and mediates all data requests, intra-account transfers,
+            dynamic account creation, and JSON data persistence between the View (Windows Forms / CLI) and the Model layer.
+            </summary>
+        </member>
+        <member name="M:BankSprint1.CustomerController.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:BankSprint1.CustomerController"/> class and pre-populates
+            the system with default seed customers until persistent data is loaded.
+            </summary>
+        </member>
+        <member name="M:BankSprint1.CustomerController.SeedInitialData">
+            <summary>
+            Pre-populates the controller with initial sample customers from Sprint 1 when no saved JSON file exists.
+            </summary>
+        </member>
+        <member name="M:BankSprint1.CustomerController.AddCustomer(System.String,System.String,System.Boolean)">
+            <summary>
+            CREATE: Adds a new customer (either <see cref="T:BankSprint1.BankStaff"/> or <see cref="T:BankSprint1.RegularCustomer"/>) with an auto-generated ID.
+            </summary>
+            <param name="name">The full name of the customer. Cannot be null, empty, or whitespace.</param>
+            <param name="contactDetails">The email address or phone contact details for the customer.</param>
+            <param name="isStaff">If <c>true</c>, creates a <see cref="T:BankSprint1.BankStaff"/> instance eligible for the 50% fee discount; otherwise creates a <see cref="T:BankSprint1.RegularCustomer"/>.</param>
+            <returns>The newly created <see cref="T:BankSprint1.Customer"/> object, pre-populated with one Everyday, one Investment, and one Omni account.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when <paramref name="name"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:BankSprint1.CustomerController.GetAllCustomers">
+            <summary>
+            READ: Retrieves all customers as a read-only list to prevent direct collection manipulation by the View.
+            </summary>
+            <returns>An <see cref="T:System.Collections.Generic.IReadOnlyList`1"/> containing all registered customers.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.GetCustomerById(System.Int32)">
+            <summary>
+            READ: Finds a specific customer by their unique customer number.
+            </summary>
+            <param name="customerNumber">The unique integer identifier of the customer.</param>
+            <returns>The matching <see cref="T:BankSprint1.Customer"/> instance, or <c>null</c> if no customer has that ID.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.UpdateCustomer(System.Int32,System.String,System.String)">
+            <summary>
+            UPDATE: Updates the name and contact details of an existing customer.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer to update.</param>
+            <param name="newName">The updated customer name. Cannot be null or whitespace.</param>
+            <param name="newContactDetails">The updated contact information.</param>
+            <returns><c>true</c> if the customer was found and updated; otherwise <c>false</c>.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when <paramref name="newName"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:BankSprint1.CustomerController.DeleteCustomer(System.Int32)">
+            <summary>
+            DELETE: Removes a customer from the system by their customer number.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer to remove.</param>
+            <returns><c>true</c> if the customer existed and was removed; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.AddAccount(System.Int32,BankSprint1.AccountType,System.Double)">
+            <summary>
+            Dynamically creates and attaches a new <see cref="T:BankSprint1.Account"/> of the specified <see cref="T:BankSprint1.AccountType"/>
+            to an existing customer's <see cref="P:BankSprint1.Customer.Accounts"/> collection at runtime.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer receiving the new account.</param>
+            <param name="accountType">The type of account to create (<see cref="F:BankSprint1.AccountType.Everyday"/>, <see cref="F:BankSprint1.AccountType.Investment"/>, or <see cref="F:BankSprint1.AccountType.Omni"/>).</param>
+            <param name="initialBalance">Optional opening balance (must be zero or positive).</param>
+            <returns>The newly created <see cref="T:BankSprint1.Account"/> instance.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when the customer does not exist, <paramref name="initialBalance"/> is negative, or <paramref name="accountType"/> is invalid.</exception>
+        </member>
+        <member name="M:BankSprint1.CustomerController.GetAccount(System.Int32,System.Int32)">
+            <summary>
+            Retrieves a specific account for a customer by its zero-based index in <see cref="P:BankSprint1.Customer.Accounts"/>.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer.</param>
+            <param name="accountIndex">The zero-based index of the account.</param>
+            <returns>The <see cref="T:BankSprint1.Account"/> at the specified index, or <c>null</c> if the customer or index is invalid.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.Deposit(System.Int32,System.Int32,System.Double,System.String@)">
+            <summary>
+            Performs a deposit onto a customer's specific account with graceful exception handling.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer.</param>
+            <param name="accountIndex">The zero-based index of the target account.</param>
+            <param name="amount">The positive monetary amount to deposit.</param>
+            <param name="status">Outputs the resulting transaction status or error message.</param>
+            <returns><c>true</c> if the deposit succeeded; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.Withdraw(System.Int32,System.Int32,System.Double,System.String@)">
+            <summary>
+            Performs a withdrawal from a customer's specific account with graceful exception handling.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer.</param>
+            <param name="accountIndex">The zero-based index of the target account.</param>
+            <param name="amount">The positive monetary amount to withdraw.</param>
+            <param name="status">Outputs the resulting transaction status or error message (including any failed transaction fee details).</param>
+            <returns><c>true</c> if the withdrawal succeeded; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.TransferFunds(System.Int32,System.Int32,System.Int32,System.Double,System.String@)">
+            <summary>
+            Executes an intra-account money transfer between two accounts owned by the same customer.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer owning both accounts.</param>
+            <param name="sourceAccountIndex">The zero-based index of the source account to debit.</param>
+            <param name="destinationAccountIndex">The zero-based index of the destination account to credit.</param>
+            <param name="amount">The positive monetary amount to transfer.</param>
+            <param name="status">Outputs a descriptive confirmation message on success, or an informative error/fee message on failure.</param>
+            <returns><c>true</c> if the transfer succeeded; <c>false</c> if validation failed or a <see cref="T:BankSprint1.BankingException"/> occurred.</returns>
+            <remarks>
+            Internal logic:
+            1. Validates that the customer exists, both account indices are valid, and source differs from destination.
+            2. Validates that <paramref name="amount"/> is strictly greater than zero.
+            3. Invokes <see cref="M:BankSprint1.Account.Withdraw(System.Double)"/> on the source account, which enforces overdraft limits and applies
+               any failed transaction fees (with the 50% <see cref="T:BankSprint1.BankStaff"/> discount where applicable).
+            4. Only if the withdrawal succeeds without exception does it invoke <see cref="M:BankSprint1.Account.Deposit(System.Double)"/> on the destination account.
+            </remarks>
+        </member>
+        <member name="M:BankSprint1.CustomerController.CalculateInterest(System.Int32,System.Int32,System.String@)">
+            <summary>
+            Triggers interest calculation for a customer's specific account.
+            </summary>
+            <param name="customerNumber">The unique ID of the customer.</param>
+            <param name="accountIndex">The zero-based index of the target account.</param>
+            <param name="status">Outputs the resulting interest calculation status.</param>
+            <returns><c>true</c> if the customer and account were found; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BankSprint1.CustomerController.Save(System.String)">
+            <summary>
+            Serializes the entire <see cref="T:BankSprint1.Customer"/> and polymorphic <see cref="T:BankSprint1.Account"/> state to a local JSON file.
+            </summary>
+            <param name="filePath">Optional custom file path. When <c>null</c>, uses the default <c>bank_data.json</c> path in the application directory.</param>
+            <remarks>
+            Uses <see cref="T:System.Text.Json.JsonSerializer"/> with <c>[JsonDerivedType]</c> discriminators on <see cref="T:BankSprint1.Customer"/> and <see cref="T:BankSprint1.Account"/>
+            to preserve derived runtime types (<see cref="T:BankSprint1.RegularCustomer"/>, <see cref="T:BankSprint1.BankStaff"/>, <see cref="T:BankSprint1.EverydayAccount"/>,
+            <see cref="T:BankSprint1.InvestmentAccount"/>, and <see cref="T:BankSprint1.OmniAccount"/>).
+            </remarks>
+        </member>
+        <member name="M:BankSprint1.CustomerController.Load(System.String)">
+            <summary>
+            Loads the persisted <see cref="T:BankSprint1.Customer"/> and <see cref="T:BankSprint1.Account"/> state from a local JSON file.
+            </summary>
+            <param name="filePath">Optional custom file path. When <c>null</c>, uses the default <c>bank_data.json</c> path in the application directory.</param>
+            <returns><c>true</c> if a saved JSON file existed and was loaded; <c>false</c> if no file existed and seed data was retained.</returns>
+            <remarks>
+            After deserialization, restores the <see cref="P:BankSprint1.Account.AccountOwner"/> reference on every loaded account
+            so that owner-dependent fee discounts (<see cref="M:BankSprint1.Customer.CalculateFee(System.Double)"/>) continue to function accurately.
+            </remarks>
+        </member>
+    </members>
+</doc>

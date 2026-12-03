@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace BankSprint1
 {
@@ -7,6 +8,12 @@ namespace BankSprint1
         // Constructor uses the base keyword to pass essential data
         public EverydayAccount(Customer owner, double initialBalance) 
             : base(owner, "Everyday Account", initialBalance)
+        {
+        }
+
+        [JsonConstructor]
+        public EverydayAccount(string accountName, double balance, string lastTransactionStatus)
+            : base(accountName, balance, lastTransactionStatus)
         {
         }
 
